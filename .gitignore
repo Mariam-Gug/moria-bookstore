@@ -1,0 +1,14 @@
+# The original site, kept locally for reference. It is its own git repository,
+# so committing it here would only record a broken empty gitlink.
+# To publish it as part of this repo instead: delete reference-website/.git,
+# remove this line, and re-add it.
+reference-website/
+
+# OS / editor noise
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+.vscode/
+.idea/

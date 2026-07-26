@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Moria Bookshop — a fantasy bookstore. Browse epic fantasy, grimdark and mythic fiction, and check out from a demo storefront.">
+<meta name="author" content="Mariam Gugutishvili">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Moria Bookshop — Entrance to every fantasy world ever created">
+<meta property="og:description" content="Imagination is the only weapon in the war against reality. Arm yourself with a book.">
+<meta property="og:image" content="img/logo.png">
+
+<link rel="icon" href="img/smile-website-title.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Karla:ital,wght@0,400;0,500;0,600;0,700;1,400&family=MedievalSharp&display=swap" rel="stylesheet">
+
+<!-- ?v= is a cache buster: bump it after changing css/js so returning
+     visitors get the new files instead of a stale cached copy. -->
+<link rel="stylesheet" href="css/style.css?v=6">
+<title>Moria Bookshop</title>
+</head>
+<body>
+
+<!-- ===== icon sprite ===================================================== -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.7-7.5-9.4A4.1 4.1 0 0 1 12 7.9a4.1 4.1 0 0 1 7.5 2.7C19.5 15.3 12 20 12 20Z"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11.2h9.6L19 7H6"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.8 6.5 8.2 6.4 8.2-6.4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.4a12 12 0 0 0 6.1 6.1l1.4-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-6.1 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 14.9 12 21 12 21Z"/><circle cx="12" cy="10.4" r="2.4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<!-- ===== loader ========================================================== -->
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <img src="img/Loader-dragon.gif" alt="">
+  <p class="loader__text">Waking the dragon…</p>
+</div>
+
+<!-- ===== header ========================================================== -->
+<header class="masthead" id="masthead">
+  <div class="masthead__bar shell">
+
+    <a class="brand" href="#/">
+      <img class="brand__mark" src="img/logo.png" alt="">
+      <span class="brand__name">Moria<span class="brand__name-b">Bookshop</span></span>
+    </a>
+
+    <form class="finder" id="finder" role="search">
+      <label class="visually-hidden" for="finder-input">Search books by title or author</label>
+      <svg class="finder__icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input class="finder__input" id="finder-input" type="search" name="q"
+             placeholder="Search by title or author…" autocomplete="off">
+    </form>
+
+    <div class="masthead__tools">
+      <button class="iconbtn iconbtn--only-mobile" id="search-toggle" type="button"
+              aria-label="Show search" aria-expanded="false">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+
+      <a class="iconbtn" href="#/cart" id="cart-btn" aria-label="Cart">
+        <svg aria-hidden="true"><use href="#i-cart"/></svg>
+        <span class="badge" id="cart-badge" hidden>0</span>
+      </a>
+
+      <div class="account">
+        <button class="iconbtn" id="account-btn" type="button"
+                aria-label="Account" aria-expanded="false" aria-haspopup="true">
+          <svg aria-hidden="true"><use href="#i-user"/></svg>
+          <span class="dot" id="account-dot" hidden></span>
+        </button>
+
+        <div class="account__menu" id="account-menu" hidden>
+          <p class="account__greeting">Hi, <strong id="account-name">reader</strong></p>
+          <p class="account__note">You're signed in to the demo shop.</p>
+          <button class="btn btn--ghost btn--sm" id="logout-btn" type="button">Log out</button>
+        </div>
+      </div>
+
+      <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="mainnav" id="mainnav" aria-label="Primary">
+    <ul class="shell mainnav__list">
+      <li><a href="#/">Home</a></li>
+      <li><a href="#/catalog">Shop all</a></li>
+      <li><a href="#/catalog?shelf=new">New arrivals</a></li>
+      <li><a href="#/catalog?shelf=bestseller">Bestsellers</a></li>
+      <li><a href="#/contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- ===== routed view ===================================================== -->
+<main id="view" tabindex="-1"></main>
+
+<!-- ===== footer ========================================================== -->
+<!-- The contact details also live on their own page at #/contact. This footer
+     no longer carries id="contact", so the bare "#contact" anchor can't fight
+     the router for that hash. -->
+<footer class="footer">
+  <div class="shell footer__grid">
+
+    <div class="footer__col">
+      <h2 class="footer__brand">Moria Bookshop</h2>
+      <p class="footer__blurb">
+        “There is nothing like looking, if you want to find something. You certainly
+        usually find something, if you look, but it is not always quite the something
+        you were after.”
+        <span>— J.R.R. Tolkien, The Hobbit</span>
+      </p>
+      <div class="footer__social">
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="https://twitter.com/" target="_blank" rel="noopener noreferrer">Twitter</a>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      </div>
+    </div>
+
+    <div class="footer__col">
+      <h3 class="footer__head">Find us</h3>
+      <ul class="footer__contact">
+        <li>
+          <svg aria-hidden="true"><use href="#i-mail"/></svg>
+          <a href="mailto:moriabookshop@gmail.com">moriabookshop@gmail.com</a>
+        </li>
+        <li>
+          <svg aria-hidden="true"><use href="#i-phone"/></svg>
+          <a href="tel:+995598748302">+995 598 74 83 02</a>
+        </li>
+        <li>
+          <svg aria-hidden="true"><use href="#i-pin"/></svg>
+          <span>118 Akaki Tsereteli Ave, Tbilisi</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="footer__col">
+      <h3 class="footer__head">Join the army of readers</h3>
+      <p class="footer__blurb footer__blurb--tight">
+        One letter a month: what landed on the shelves, what we're reading.
+      </p>
+
+      <form class="signup" id="signup-form" novalidate>
+        <label class="visually-hidden" for="signup-email">Email address</label>
+        <div class="signup__row">
+          <input class="signup__input" id="signup-email" type="email" name="email"
+                 placeholder="you@example.com" autocomplete="email"
+                 aria-describedby="signup-msg">
+          <button class="btn btn--accent btn--sm" type="submit">Subscribe</button>
+        </div>
+        <p class="signup__msg" id="signup-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="shell footer__base">
+    <p>Copyright © <span id="year"></span> Moria Bookshop · Forged in the dungeons of Moria</p>
+    <p class="footer__demo">Demo project — no real accounts, no real payments.</p>
+  </div>
+</footer>
+
+<!-- ===== login modal ===================================================== -->
+<div class="modal" id="login-modal" hidden>
+  <!-- The backdrop is deliberately inert: this dialog closes only via the
+       button in the top-right corner, so a stray click can't discard a
+       half-filled registration form. -->
+  <div class="modal__backdrop"></div>
+
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button class="modal__close" type="button" aria-label="Close" id="close-modal">
+      <svg aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+
+    <p class="eyebrow" id="modal-eyebrow">Speak, friend</p>
+    <h2 class="modal__title" id="modal-title">Sign in</h2>
+
+    <!-- ---------- sign in ---------- -->
+    <div id="pane-signin">
+      <p class="hint">
+        <strong>Demo account.</strong> Use
+        <button class="hint__fill" id="fill-demo" type="button">reader@moria.com / dragonfire123</button>
+        or create your own below.
+      </p>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" name="email" autocomplete="username" placeholder="reader@moria.com">
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" name="password" autocomplete="current-password" placeholder="••••••••">
+        </div>
+
+        <p class="formerror" id="login-error" role="alert"></p>
+        <button class="btn btn--accent btn--block" type="submit">Sign in</button>
+      </form>
+
+      <p class="modal__swap">
+        No account yet?
+        <button type="button" id="show-register">Create one</button>
+      </p>
+    </div>
+
+    <!-- ---------- create account ---------- -->
+    <div id="pane-register" hidden>
+      <p class="hint">
+        <strong>Stored in this browser only.</strong> There's no server — your
+        account is saved to localStorage so you can sign in with it again.
+      </p>
+
+      <form id="register-form" novalidate>
+        <div class="field">
+          <label for="reg-username">Username</label>
+          <input id="reg-username" type="text" name="username" autocomplete="username" placeholder="Gandalf">
+          <span class="field__error" id="err-username"></span>
+        </div>
+
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" name="email" autocomplete="email" placeholder="you@example.com">
+          <span class="field__error" id="err-reg-email"></span>
+        </div>
+
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <span class="peek">
+            <input id="reg-password" type="password" name="password" autocomplete="new-password" placeholder="At least 6 characters">
+            <button class="peek__btn" type="button" data-peek="reg-password" aria-label="Show password">Show</button>
+          </span>
+          <span class="field__error" id="err-password"></span>
+        </div>
+
+        <div class="field">
+          <label for="reg-password2">Repeat password</label>
+          <span class="peek">
+            <input id="reg-password2" type="password" name="password2" autocomplete="new-password" placeholder="Type it again">
+            <button class="peek__btn" type="button" data-peek="reg-password2" aria-label="Show password">Show</button>
+          </span>
+          <span class="field__error" id="err-password2"></span>
+        </div>
+
+        <fieldset class="races">
+          <legend class="races__legend">Choose your race</legend>
+          <div class="races__grid">
+            <label class="race"><input type="radio" name="race" value="Noble dwarf"><span>Noble dwarf</span></label>
+            <label class="race"><input type="radio" name="race" value="Elf"><span>Elf</span></label>
+            <label class="race"><input type="radio" name="race" value="Human"><span>Human</span></label>
+            <label class="race"><input type="radio" name="race" value="Hobbit"><span>Hobbit</span></label>
+            <label class="race"><input type="radio" name="race" value="Wizard"><span>Wizard</span></label>
+            <label class="race"><input type="radio" name="race" value="Filthy orc"><span>Filthy orc</span></label>
+          </div>
+          <span class="field__error" id="err-race"></span>
+        </fieldset>
+
+        <p class="formerror" id="register-error" role="alert"></p>
+        <button class="btn btn--accent btn--block" type="submit">Create account</button>
+      </form>
+
+      <p class="modal__swap">
+        Already have an account?
+        <button type="button" id="show-signin">Sign in</button>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== toast =========================================================== -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/data.js?v=9"></script>
+<script src="js/store.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
+</body>
+</html>
