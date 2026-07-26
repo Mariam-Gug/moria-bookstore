@@ -11,12 +11,27 @@
   --parchment:    #f8f6f2;
   --ink:          #1c1a19;
   --slate:        #5a5550;
-  --slate-soft:   #8a837c;
+  /* #8a837c only reached 3.46:1 on cards and 3.11:1 on the stone background —
+     both below AA. Darkened to clear 4.5:1 on either surface. */
+  --slate-soft:   #6b645e;
+  /* --crimson is the brand colour used for TEXT and borders; it lightens in
+     dark mode. --crimson-fill is the solid block colour behind white text, so
+     it must stay dark in both themes. */
   --crimson:      #8b0620;
+  --crimson-fill: #8b0620;
+  --crimson-fill-hover: #66041a;
+  --crimson-tint: rgba(139, 6, 32, .09);
+  --crimson-underline: rgba(139, 6, 32, .3);
   --crimson-deep: #66041a;
   --ember:        #c4451c;
   --brass:        #a8823c;
   --vault:        #17130f;
+  /* input background while focused */
+  --field-focus:  #ffffff;
+  /* Text/marks on surfaces that are dark in BOTH themes (header, footer,
+     toast). These must not follow --parchment, which inverts. */
+  --on-dark:      #f8f6f2;
+  --ghost-hover:  rgba(28, 26, 25, .04);
   /* Sampled from Loader-dragon.gif, whose field is an opaque cream
      (#faf7ec–#fcfcf4). Matching it stops the gif reading as a hard square. */
   --loader-bg:    #fbfaf0;
@@ -38,6 +53,49 @@
   --shadow-md: 0 2px 6px rgba(28, 26, 25, .08), 0 14px 34px rgba(28, 26, 25, .12);
   --shadow-lg: 0 10px 50px rgba(28, 26, 25, .22);
   --ease: cubic-bezier(.22, .61, .36, 1);
+
+  color-scheme: light;
+}
+
+/* =========================================================================
+   Dark theme
+   -------------------------------------------------------------------------
+   Same palette, re-pitched: the vault black that already backs the header and
+   footer becomes the page, parchment becomes the text, and brass does the
+   accent work it already does down in the footer. Crimson is lightened for
+   text (the #8b0620 brand red is unreadable on black) while solid crimson
+   blocks keep their dark fill so white text on them still works.
+   ========================================================================= */
+
+:root[data-theme="dark"] {
+  --stone:        #1b1713;
+  --stone-deep:   #221c17;
+  --parchment:    #241e19;
+  --ink:          #f2efe9;
+  --slate:        #b6ada2;
+  /* #8b8278 measured 4.36:1 on the card surface — just under AA. */
+  --slate-soft:   #9c9389;
+
+  --crimson:      #e0687d;
+  --crimson-fill: #96082a;
+  --crimson-fill-hover: #ae1032;
+  --crimson-tint: rgba(224, 104, 125, .14);
+  --crimson-underline: rgba(224, 104, 125, .38);
+  --crimson-deep: #ae1032;
+  --ember:        #e8703f;
+  --brass:        #cfa458;
+
+  --field-focus:  #2c2520;
+  --ghost-hover:  rgba(242, 239, 233, .07);
+  --line:         rgba(242, 239, 233, .17);
+  --line-soft:    rgba(242, 239, 233, .09);
+  --ok:           #6fbf85;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 12px rgba(0, 0, 0, .26);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, .34), 0 14px 34px rgba(0, 0, 0, .4);
+  --shadow-lg: 0 10px 50px rgba(0, 0, 0, .6);
+
+  color-scheme: dark;
 }
 
 /* --- reset -------------------------------------------------------------- */
@@ -148,7 +206,7 @@ h1, h2, h3, h4 {
   font-weight: 600;
   font-size: .93rem;
   color: var(--crimson);
-  border-bottom: 1.5px solid rgba(139, 6, 32, .3);
+  border-bottom: 1.5px solid var(--crimson-underline);
   padding-bottom: 2px;
   transition: border-color .2s var(--ease), color .2s var(--ease);
 }
@@ -174,18 +232,18 @@ h1, h2, h3, h4 {
 .btn:active { transform: translateY(1px); }
 
 .btn--accent {
-  background: var(--crimson);
+  background: var(--crimson-fill);
   color: #fff;
   box-shadow: var(--shadow-sm);
 }
-.btn--accent:hover { background: var(--crimson-deep); box-shadow: var(--shadow-md); }
+.btn--accent:hover { background: var(--crimson-fill-hover); box-shadow: var(--shadow-md); }
 
 .btn--ghost {
   background: transparent;
   color: var(--ink);
   border: 1.5px solid var(--line);
 }
-.btn--ghost:hover { border-color: var(--ink); background: rgba(28, 26, 25, .04); }
+.btn--ghost:hover { border-color: var(--ink); background: var(--ghost-hover); }
 
 .btn--sm { padding: 9px 17px; font-size: .86rem; }
 .btn--block { width: 100%; }
@@ -215,8 +273,10 @@ h1, h2, h3, h4 {
   font-size: 1.5rem;
   letter-spacing: .2em;
   text-transform: uppercase;
-  /* crimson, not brass — brass only reaches ~3.3:1 on this cream */
-  color: var(--crimson);
+  /* The loader background stays cream in BOTH themes to match the gif, so this
+     must use the fixed dark crimson — the themed --crimson lightens and would
+     drop to unreadable here. */
+  color: var(--crimson-fill);
 }
 .loader.is-gone { opacity: 0; visibility: hidden; }
 
@@ -232,7 +292,7 @@ h1, h2, h3, h4 {
   background: rgba(23, 19, 15, .94);
   backdrop-filter: blur(11px);
   border-bottom: 1px solid rgba(248, 246, 242, .1);
-  color: var(--parchment);
+  color: var(--on-dark);
   transition: box-shadow .25s var(--ease), border-color .25s var(--ease);
 }
 .masthead.is-stuck {
@@ -254,7 +314,7 @@ h1, h2, h3, h4 {
   font-size: 1.32rem;
   line-height: 1;
   letter-spacing: .01em;
-  color: var(--parchment);
+  color: var(--on-dark);
 }
 /* brass, not crimson — crimson is far too dark against the vault background */
 .brand__name-b { color: var(--brass); margin-left: .32em; }
@@ -281,7 +341,7 @@ h1, h2, h3, h4 {
   background: rgba(248, 246, 242, .08);
   border: 1.5px solid rgba(248, 246, 242, .16);
   border-radius: 999px;
-  color: var(--parchment);
+  color: var(--on-dark);
   font-size: .92rem;
   transition: border-color .2s var(--ease), background .2s var(--ease);
 }
@@ -294,6 +354,84 @@ h1, h2, h3, h4 {
 .finder__input:focus-visible { outline: 2.5px solid var(--brass); outline-offset: 2px; }
 /* the search-cancel cross would render near-black on the dark field */
 .finder__input::-webkit-search-cancel-button { filter: invert(1) opacity(.6); }
+
+/* quick results under the search box */
+.suggest {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 0; right: 0;
+  z-index: 95;
+  overflow: hidden;
+  background: var(--parchment);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+  animation: pop .16s var(--ease);
+  text-align: left;
+}
+
+.suggest__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  transition: background .16s var(--ease);
+}
+.suggest__list li:last-child .suggest__row { border-bottom: 0; }
+.suggest__row:hover { background: var(--stone); }
+
+.suggest__art {
+  width: 38px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--stone-deep);
+  flex-shrink: 0;
+}
+.suggest__text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.suggest__title {
+  font-size: .92rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.suggest__author {
+  font-size: .79rem;
+  color: var(--slate);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.suggest__price {
+  font-family: var(--display);
+  font-size: 1rem;
+  color: var(--crimson);
+  flex-shrink: 0;
+}
+
+.suggest__empty {
+  padding: 16px 14px 12px;
+  font-size: .88rem;
+  color: var(--slate);
+}
+.suggest__empty strong { color: var(--ink); }
+
+.suggest__all {
+  display: block;
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--stone);
+  border-top: 1px solid var(--line-soft);
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--crimson);
+  text-align: center;
+  transition: background .16s var(--ease), color .16s var(--ease);
+}
+.suggest__all:hover { background: var(--crimson-fill); color: #fff; }
 
 .masthead__tools {
   display: flex;
@@ -310,10 +448,15 @@ h1, h2, h3, h4 {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  color: var(--parchment);
+  color: var(--on-dark);
   transition: background .18s var(--ease), color .18s var(--ease);
 }
 .iconbtn:hover { background: rgba(248, 246, 242, .12); color: var(--brass); }
+
+/* Show the theme you'd switch TO: moon while light, sun while dark. */
+.theme-icon--sun { display: none; }
+:root[data-theme="dark"] .theme-icon--moon { display: none; }
+:root[data-theme="dark"] .theme-icon--sun { display: block; }
 
 .badge {
   position: absolute;
@@ -323,7 +466,7 @@ h1, h2, h3, h4 {
   padding: 0 5px;
   display: grid;
   place-items: center;
-  background: var(--crimson);
+  background: var(--crimson-fill);
   color: #fff;
   /* ring matches the header behind it so the badge reads as a cut-out */
   border: 2px solid var(--vault);
@@ -382,7 +525,7 @@ h1, h2, h3, h4 {
   display: block;
   width: 20px; height: 2px;
   margin: 2.5px 0;
-  background: var(--parchment);
+  background: var(--on-dark);
   border-radius: 2px;
   transition: transform .25s var(--ease), opacity .2s var(--ease);
 }
@@ -417,10 +560,10 @@ h1, h2, h3, h4 {
   transform-origin: left;
   transition: transform .25s var(--ease);
 }
-.mainnav__list a:hover { color: var(--parchment); }
+.mainnav__list a:hover { color: var(--on-dark); }
 .mainnav__list a:hover::after,
 .mainnav__list a.is-current::after { transform: scaleX(1); }
-.mainnav__list a.is-current { color: var(--parchment); }
+.mainnav__list a.is-current { color: var(--on-dark); }
 
 /* =========================================================================
    Hero — the signature: a pointed arch cut into stone, the Doors of Durin
@@ -583,7 +726,7 @@ h1, h2, h3, h4 {
   position: absolute;
   top: 11px; left: 11px;
   padding: 4px 10px;
-  background: var(--crimson);
+  background: var(--crimson-fill);
   color: #fff;
   border-radius: 999px;
   font-family: var(--accent);
@@ -654,7 +797,9 @@ h1, h2, h3, h4 {
   font-weight: 700;
   transition: background .2s var(--ease);
 }
-.bookcard__add:hover { background: var(--crimson); }
+/* --parchment inverts in dark mode, so pin the hover text to white — it sits
+   on the solid crimson fill in both themes. */
+.bookcard__add:hover { background: var(--crimson-fill); color: #fff; }
 
 /* --- shelf carousel ------------------------------------------------------ */
 
@@ -706,8 +851,8 @@ h1, h2, h3, h4 {
               opacity .18s var(--ease), transform .18s var(--ease);
 }
 .carousel__nav:hover:not([disabled]) {
-  background: var(--crimson);
-  border-color: var(--crimson);
+  background: var(--crimson-fill);
+  border-color: var(--crimson-fill);
   color: #fff;
 }
 .carousel__nav[disabled] { opacity: 0; pointer-events: none; }
@@ -770,7 +915,7 @@ h1, h2, h3, h4 {
 .control__select { min-width: 168px; cursor: pointer; }
 .control__input:focus, .control__select:focus {
   outline: none;
-  background: #fff;
+  background: var(--field-focus);
   border-color: var(--crimson);
 }
 .control__input:focus-visible, .control__select:focus-visible {
@@ -843,7 +988,7 @@ h1, h2, h3, h4 {
   display: inline-block;
   padding: 5px 13px;
   margin-bottom: 16px;
-  background: rgba(139, 6, 32, .09);
+  background: var(--crimson-tint);
   color: var(--crimson);
   border-radius: 999px;
   font-size: .78rem;
@@ -978,7 +1123,7 @@ h1, h2, h3, h4 {
   color: var(--slate-soft);
   transition: background .18s var(--ease), color .18s var(--ease);
 }
-.line__remove:hover { background: rgba(139, 6, 32, .09); color: var(--crimson); }
+.line__remove:hover { background: var(--crimson-tint); color: var(--crimson); }
 .line__remove svg { width: 18px; height: 18px; }
 
 .stepper--sm .stepper__btn { width: 32px; height: 34px; font-size: 1rem; }
@@ -1063,7 +1208,7 @@ h1, h2, h3, h4 {
 }
 .field input:focus, .field textarea:focus {
   outline: none;
-  background: #fff;
+  background: var(--field-focus);
   border-color: var(--crimson);
 }
 .field input:focus-visible, .field textarea:focus-visible {
@@ -1071,7 +1216,7 @@ h1, h2, h3, h4 {
   outline-offset: 2px;
 }
 .field textarea { resize: vertical; min-height: 82px; }
-.field input[aria-invalid="true"] { border-color: var(--crimson); background: rgba(139, 6, 32, .04); }
+.field input[aria-invalid="true"] { border-color: var(--crimson); background: var(--crimson-tint); }
 
 .field__error {
   display: block;
@@ -1138,7 +1283,7 @@ h1, h2, h3, h4 {
   place-items: center;
   width: 78px; height: 78px;
   margin: 0 auto 26px;
-  background: var(--crimson);
+  background: var(--crimson-fill);
   color: #fff;
   border-radius: 50%;
   box-shadow: 0 0 0 9px rgba(139, 6, 32, .1);
@@ -1197,7 +1342,7 @@ a.infocard:hover {
   place-items: center;
   flex-shrink: 0;
   width: 42px; height: 42px;
-  background: rgba(139, 6, 32, .08);
+  background: var(--crimson-tint);
   border-radius: 50%;
   color: var(--crimson);
 }
@@ -1266,6 +1411,8 @@ a.infocard:hover .infocard__value { color: var(--crimson); }
   color: rgba(248, 246, 242, .78);
   padding-top: 62px;
 }
+/* In dark mode the page is nearly the footer's own colour, so give it an edge. */
+:root[data-theme="dark"] .footer { border-top: 1px solid rgba(242, 239, 233, .11); }
 
 .footer__grid {
   display: grid;
@@ -1276,7 +1423,7 @@ a.infocard:hover .infocard__value { color: var(--crimson); }
 
 .footer__brand {
   font-size: 1.55rem;
-  color: var(--parchment);
+  color: var(--on-dark);
   margin-bottom: 13px;
 }
 .footer__head {
@@ -1303,7 +1450,7 @@ a.infocard:hover .infocard__value { color: var(--crimson); }
   padding-bottom: 2px;
   transition: color .2s var(--ease), border-color .2s var(--ease);
 }
-.footer__social a:hover { color: var(--parchment); border-bottom-color: var(--brass); }
+.footer__social a:hover { color: var(--on-dark); border-bottom-color: var(--brass); }
 
 .footer__contact li {
   display: flex;
@@ -1314,7 +1461,7 @@ a.infocard:hover .infocard__value { color: var(--crimson); }
 }
 .footer__contact svg { width: 17px; height: 17px; color: var(--brass); flex-shrink: 0; }
 .footer__contact a { transition: color .2s var(--ease); }
-.footer__contact a:hover { color: var(--parchment); text-decoration: underline; }
+.footer__contact a:hover { color: var(--on-dark); text-decoration: underline; }
 
 /* newsletter */
 .signup__row { display: flex; gap: 9px; }
@@ -1325,7 +1472,7 @@ a.infocard:hover .infocard__value { color: var(--crimson); }
   background: rgba(248, 246, 242, .07);
   border: 1.5px solid rgba(248, 246, 242, .18);
   border-radius: var(--r-md);
-  color: var(--parchment);
+  color: var(--on-dark);
   font-size: .9rem;
   transition: border-color .2s var(--ease), background .2s var(--ease);
 }
@@ -1472,6 +1619,43 @@ a.infocard:hover .infocard__value { color: var(--crimson); }
 }
 .peek__btn:hover { background: var(--stone-deep); color: var(--ink); }
 
+/* ---- create-account pane: wider, tighter, two columns ------------------- */
+/* The sign-up form is much taller than the sign-in form, so while it's open
+   the dialog widens and pairs its fields up. That keeps the whole thing on
+   one screen instead of scrolling inside the panel. */
+
+.modal.is-register .modal__panel {
+  max-width: 660px;
+  padding: 28px 30px 26px;
+}
+.modal.is-register .modal__title { margin: 3px 0 10px; }
+.modal.is-register .hint { padding: 9px 13px; margin-bottom: 12px; }
+.modal.is-register .races { margin-bottom: 10px; }
+.modal.is-register .races__legend { margin-bottom: 6px; }
+
+.modal.is-register #register-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 18px;
+}
+/* username | email  ·  password | repeat */
+.modal.is-register #register-form .field { margin-bottom: 10px; }
+.modal.is-register #register-form .field label { margin-bottom: 4px; }
+.modal.is-register #register-form .field input { padding: 10px 14px; }
+
+/* everything below the paired inputs spans the full width */
+.modal.is-register #register-form .races,
+.modal.is-register #register-form .formerror,
+.modal.is-register #register-form .btn { grid-column: 1 / -1; }
+
+.modal.is-register .formerror { min-height: 0; margin-bottom: 9px; }
+.modal.is-register .modal__swap { margin-top: 10px; padding-top: 10px; }
+
+@media (max-width: 620px) {
+  /* not enough room to pair them up */
+  .modal.is-register #register-form { grid-template-columns: 1fr; }
+}
+
 /* choose your race */
 .races { border: 0; margin-bottom: 18px; }
 .races__legend {
@@ -1483,12 +1667,14 @@ a.infocard:hover .infocard__value { color: var(--crimson); }
   text-transform: uppercase;
   color: var(--slate);
 }
+/* Chips flow along one line. They wrap rather than overflow if the dialog is
+   too narrow, so nothing is ever cut off or scrolled sideways. */
 .races__grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
 }
-.race { display: block; }
+.race { display: block; flex: 0 1 auto; }
 .race input {
   position: absolute;
   opacity: 0;
@@ -1496,11 +1682,13 @@ a.infocard:hover .infocard__value { color: var(--crimson); }
 }
 .race span {
   display: block;
-  padding: 10px 12px;
+  padding: 8px 12px;
   background: var(--stone);
   border: 1.5px solid transparent;
-  border-radius: var(--r-md);
-  font-size: .87rem;
+  border-radius: 999px;
+  font-size: .83rem;
+  line-height: 1.25;
+  white-space: nowrap;
   text-align: center;
   cursor: pointer;
   transition: background .18s var(--ease), border-color .18s var(--ease),
@@ -1508,7 +1696,7 @@ a.infocard:hover .infocard__value { color: var(--crimson); }
 }
 .race span:hover { background: var(--stone-deep); }
 .race input:checked + span {
-  background: rgba(139, 6, 32, .09);
+  background: var(--crimson-tint);
   border-color: var(--crimson);
   color: var(--crimson);
   font-weight: 700;
@@ -1517,11 +1705,6 @@ a.infocard:hover .infocard__value { color: var(--crimson); }
 .race input:focus-visible + span {
   outline: 2.5px solid var(--ember);
   outline-offset: 2px;
-}
-.races[aria-invalid="true"] .race span { border-color: rgba(139, 6, 32, .4); }
-
-@media (max-width: 400px) {
-  .races__grid { grid-template-columns: 1fr; }
 }
 
 .toast {
@@ -1535,7 +1718,7 @@ a.infocard:hover .infocard__value { color: var(--crimson); }
   gap: 10px;
   padding: 13px 22px;
   background: var(--vault);
-  color: var(--parchment);
+  color: var(--on-dark);
   border-radius: 999px;
   box-shadow: var(--shadow-lg);
   font-size: .89rem;

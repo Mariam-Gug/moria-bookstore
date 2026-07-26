@@ -12,7 +12,8 @@ const KEYS = {
   loggedIn: 'moria_loggedIn',
   subscribers: 'moria_subscribers',
   accounts: 'moria_accounts',
-  currentUser: 'moria_currentUser'
+  currentUser: 'moria_currentUser',
+  theme: 'moria_theme'
 };
 
 /* The one demo account. Shown in the login modal, since there is no
@@ -231,6 +232,30 @@ const Subscribers = {
     list.push(clean);
     write(KEYS.subscribers, list);
     return 'added';
+  }
+};
+
+/* --- theme --------------------------------------------------------------- */
+
+/* The initial value is applied by an inline script in index.html before the
+   first paint; this just reads and flips it from there. */
+const Theme = {
+  current() {
+    return document.documentElement.getAttribute('data-theme') === 'dark'
+      ? 'dark'
+      : 'light';
+  },
+
+  set(theme) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    write(KEYS.theme, next);
+    document.dispatchEvent(new CustomEvent('theme:changed'));
+    return next;
+  },
+
+  toggle() {
+    return Theme.set(Theme.current() === 'dark' ? 'light' : 'dark');
   }
 };
 

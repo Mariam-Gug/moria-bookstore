@@ -88,6 +88,7 @@ function router() {
 
   closeMobileNav();
   closeAccountMenu();
+  hideSuggest();
 
   switch (parts[0]) {
     case undefined:
@@ -308,7 +309,7 @@ function renderHome() {
       '<div class="shell hero__grid">' +
         '<div class="hero__copy">' +
           '<p class="eyebrow hero__eyebrow">Speak, friend, and enter</p>' +
-          '<h1 class="hero__title">Every fantasy world <em>ever delved.</em></h1>' +
+          '<h1 class="hero__title">Explore every fantasy world <em>known to nerdkind.</em></h1>' +
           '<p class="hero__lede">' +
             'Imagination is the only weapon in the war against reality. ' +
             'Arm yourself from our hand-picked volumes — epic, grimdark, ' +
@@ -1050,6 +1051,15 @@ function paintCartBadge(animate) {
   }
 }
 
+function paintThemeToggle() {
+  const dark = Theme.current() === 'dark';
+  const button = el('theme-toggle');
+
+  button.setAttribute('aria-pressed', String(dark));
+  button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  button.title = dark ? 'Light theme' : 'Dark theme';
+}
+
 function paintAuthState() {
   const loggedIn = Auth.isLoggedIn();
   el('account-dot').hidden = !loggedIn;
@@ -1074,6 +1084,85 @@ function closeMobileNav() {
   el('burger').setAttribute('aria-expanded', 'false');
   el('finder').classList.remove('is-open');
   el('search-toggle').setAttribute('aria-expanded', 'false');
+}
+
+/* --- header search dropdown ---------------------------------------------- */
+
+/* Show at most this many books inline; beyond it, offer "See all". */
+const SUGGEST_LIMIT = 3;
+
+function searchBooks(query) {
+  const needle = String(query).trim().toLowerCase();
+  if (!needle) return [];
+
+  return BOOKS.filter(function (book) {
+    return (book.title + ' ' + book.author).toLowerCase().indexOf(needle) !== -1;
+  });
+}
+
+function hideSuggest() {
+  const box = el('suggest');
+  if (!box) return;
+  box.hidden = true;
+  box.innerHTML = '';
+  el('finder-input').setAttribute('aria-expanded', 'false');
+}
+
+function paintSuggest(query) {
+  const box = el('suggest');
+  const term = String(query).trim();
+
+  if (!term) return hideSuggest();
+
+  const hits = searchBooks(term);
+  const shown = hits.slice(0, SUGGEST_LIMIT);
+
+  if (hits.length === 0) {
+    box.innerHTML =
+      '<p class="suggest__empty">' +
+        'No books match <strong>' + esc(term) + '</strong>.' +
+      '</p>' +
+      '<button class="suggest__all" type="button" data-see-all>Browse all books</button>';
+  } else {
+    box.innerHTML =
+      '<ul class="suggest__list">' +
+        shown.map(function (book) {
+          return (
+            '<li>' +
+              '<a class="suggest__row" href="#/book/' + esc(book.id) + '">' +
+                '<img class="suggest__art" src="' + esc(book.cover) + '" alt="" loading="lazy">' +
+                '<span class="suggest__text">' +
+                  '<span class="suggest__title">' + esc(book.title) + '</span>' +
+                  '<span class="suggest__author">' + esc(book.author) + '</span>' +
+                '</span>' +
+                '<span class="suggest__price">' + money(book.price) + '</span>' +
+              '</a>' +
+            '</li>'
+          );
+        }).join('') +
+      '</ul>' +
+      (hits.length > SUGGEST_LIMIT
+        ? '<button class="suggest__all" type="button" data-see-all>' +
+            'See all ' + hits.length + ' results' +
+          '</button>'
+        : '');
+  }
+
+  box.hidden = false;
+  el('finder-input').setAttribute('aria-expanded', 'true');
+}
+
+/* Hand the query over to the full catalog view. */
+function seeAllResults(query) {
+  const term = String(query).trim();
+  filters.q = term;
+  filters.genre = 'all';
+  filters.shelf = 'all';
+  filters.sort = 'featured';
+
+  hideSuggest();
+  closeMobileNav();
+  go('#/catalog' + (term ? '?q=' + encodeURIComponent(term) : ''));
 }
 
 /* --- login modal --------------------------------------------------------- */
@@ -1122,38 +1211,41 @@ function closeLogin() {
    ========================================================================= */
 
 function wireHeader() {
-  /* live search from the header */
+  /* Typing shows a quick-results dropdown rather than jumping straight to the
+     catalog. "See all" (or Enter) is what actually navigates. */
   el('finder-input').addEventListener('input', function (event) {
-    filters.q = event.target.value;
+    paintSuggest(event.target.value);
 
-    /* The header box is a shop-wide search: it always looks across the whole
-       collection, never just the shelf that happens to be open. (The
-       catalog's own Search field refines within the current view.) */
-    const onCatalog = parseHash().path === '/catalog';
-    const leavingShelf = filters.shelf !== 'all';
-    filters.shelf = 'all';
-
-    if (!onCatalog) {
-      filters.genre = 'all';
-      go('#/catalog' + (filters.q ? '?q=' + encodeURIComponent(filters.q) : ''));
-      return;
-    }
-
-    if (leavingShelf) {
-      /* Redraw the whole view so the heading stops saying "New arrivals". */
-      renderCatalog();
+    /* If the catalog is already open behind the dropdown, keep it in step so
+       the page and the header never disagree. */
+    if (parseHash().path === '/catalog') {
+      filters.q = event.target.value;
+      filters.shelf = 'all';
+      const mirror = el('cat-q');
+      if (mirror) mirror.value = filters.q;
+      if (document.querySelector('.section-head__title')) renderCatalog();
       syncCatalogUrl();
-      return;
     }
-
-    const mirror = el('cat-q');
-    if (mirror) mirror.value = filters.q;
-    paintResults();
-    syncCatalogUrl();
   });
 
+  /* Enter goes to the full results, same as "See all". */
   el('finder').addEventListener('submit', function (event) {
-    event.preventDefault(); // results are already live; nothing to submit
+    event.preventDefault();
+    seeAllResults(el('finder-input').value);
+  });
+
+  el('finder-input').addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') hideSuggest();
+  });
+
+  /* Re-open the dropdown when focusing a box that already has a query. */
+  el('finder-input').addEventListener('focus', function (event) {
+    if (event.target.value.trim()) paintSuggest(event.target.value);
+  });
+
+  /* Clicking anywhere outside the search closes it. */
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest('.finder')) hideSuggest();
   });
 
   /* mobile search toggle */
@@ -1169,6 +1261,13 @@ function wireHeader() {
     const nav = el('mainnav');
     const open = nav.classList.toggle('is-open');
     this.setAttribute('aria-expanded', String(open));
+  });
+
+  /* light / dark theme */
+  el('theme-toggle').addEventListener('click', function () {
+    const next = Theme.toggle();
+    paintThemeToggle();
+    toast(next === 'dark' ? 'Dark theme on' : 'Light theme on');
   });
 
   /* account: modal when logged out, menu when logged in */
@@ -1407,6 +1506,18 @@ function wireDelegates() {
       return;
     }
 
+    const seeAll = event.target.closest('[data-see-all]');
+    if (seeAll) {
+      seeAllResults(el('finder-input').value);
+      return;
+    }
+
+    /* Picking a book from the dropdown closes it. */
+    if (event.target.closest('.suggest__row')) {
+      hideSuggest();
+      return;
+    }
+
     const remove = event.target.closest('[data-remove]');
     if (remove) {
       const book = findBook(remove.dataset.remove);
@@ -1451,6 +1562,7 @@ wireDelegates();
 
 paintCartBadge(false);
 paintAuthState();
+paintThemeToggle();
 router();
 
 window.addEventListener('load', function () {
